@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Auth Portal</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #9c27b0, #673ab7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+    }
+
+    .auth-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 40px 30px;
+      width: 90%;
+      max-width: 420px;
+      box-shadow: 0 0 20px #ffca28;
+      animation: glowBox 2s infinite alternate, fadeIn 1s ease;
+      text-align: center;
+    }
+
+    @keyframes glowBox {
+      from { box-shadow: 0 0 10px #ffca28; }
+      to   { box-shadow: 0 0 25px #ffca28; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 20px;
+      color: #ffca28;
+    }
+
+    .tab-buttons {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .tab-buttons button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: #ffca28;
+      font-weight: bold;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+    .tab-buttons button.active {
+      border-color: #ffca28;
+    }
+
+    .form-group { margin-bottom: 20px; }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+    input::placeholder { color: #e0e0e0; }
+    input:focus, select:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    button.submit-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #ffca28;
+      color: #673ab7;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: box-shadow 0.3s ease;
+    }
+    button.submit-btn:hover { box-shadow: 0 0 10px #ffca28; }
+
+    .error {
+      color: #ffcccb;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+  </style>
+</head>
+
+<body>
+  <div class="auth-card">
+    <h1>Portal Login</h1>
+    <div class="tab-buttons">
+      <button id="loginTab" class="active" onclick="switchTab('login')">Login</button>
+      <button id="signupTab" onclick="switchTab('signup')">Signup</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm" class="form-section active">
+      <div class="form-group">
+        <input type="email" id="loginEmail" placeholder="Email" required />
+      </div>
+      <div class="form-group">
+        <input type="password" id="loginPassword" placeholder="Password" required />
+      </div>
+      <button class="submit-btn" type="submit">Sign In</button>
+      <div class="error" id="loginError"></div>
+    </form>
+
+    <!-- Signup Form -->
+    <form id="signupForm" class="form-section">
+      <div class="form-group">
+        <input type="text" id="signupName" placeholder="Full Name" required />
+      </div>
+      <div class="form-group">
+        <input type="email" id="signupEmail" placeholder="Email" required />
+      </div>
+      <div class="form-group">
+        <input type="password" id="signupPassword" placeholder="Password" required />
+      </div>
+      <div class="form-group">
+        <select id="signupRole" required>
+          <option value="student">Student</option>
+          <option value="faculty">Faculty</option>
+        </select>
+      </div>
+      <button class="submit-btn" type="submit">Sign Up</button>
+      <div class="error" id="signupError"></div>
+    </form>
+  </div>
+
+  <!-- Supabase Client -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+    // ✅ Initialize Supabase
+    const supabase = createClient(
+      "https://uhvujsvfbqbydbonbzcm.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVodnVqc3ZmYnFieWRib25iemNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ5ODU5NzUsImV4cCI6MjA3MDU2MTk3NX0.7otsnc7YpuDZSfnPSnwNCmVFDbzdYgotHdkvNBAj5fw"
+    );
+
+    // 🔄 Switch Tabs
+    window.switchTab = (tab) => {
+      document.getElementById("loginTab").classList.toggle("active", tab === "login");
+      document.getElementById("signupTab").classList.toggle("active", tab === "signup");
+      document.getElementById("loginForm").classList.toggle("active", tab === "login");
+      document.getElementById("signupForm").classList.toggle("active", tab === "signup");
+    };
+
+    // ✅ LOGIN
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const errorEl = document.getElementById("loginError");
+      errorEl.textContent = "";
+
+      const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({ email, password });
+      if (authErr) {
+        errorEl.textContent = authErr.message;
+        return;
+      }
+
+      const userId = authData.user.id;
+
+      // fetch role from login table
+      const { data: loginRow, error: fetchErr } = await supabase
+        .from("login")
+        .select("role")
+        .eq("user_id", userId)
+        .single();
+
+      if (fetchErr || !loginRow) {
+        errorEl.textContent = "User role not found.";
+        return;
+      }
+
+      // update last_login
+      await supabase.from("login").update({ last_login: new Date().toISOString() }).eq("user_id", userId);
+
+      if (loginRow.role === "student") {
+        window.location.href = "student-dashboard.html";
+      } else if (loginRow.role === "faculty") {
+        window.location.href = "faculty-dashboard.html";
+      } else {
+        errorEl.textContent = "Unknown role.";
+      }
+    });
+
+    // ✅ SIGNUP
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("signupName").value.trim();
+      const email = document.getElementById("signupEmail").value.trim();
+      const password = document.getElementById("signupPassword").value.trim();
+      const role = document.getElementById("signupRole").value;
+      const errorEl = document.getElementById("signupError");
+      errorEl.textContent = "";
+
+      // 1) Create Auth user
+      const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({ email, password });
+      if (signUpErr) {
+        errorEl.textContent = signUpErr.message;
+        return;
+      }
+
+      const userId = signUpData.user.id;
+
+      // 2) Insert into login table
+      const { error: insertErr } = await supabase
+        .from("login")
+        .insert([{ user_id: userId, full_name: name, email, role, created_at: new Date().toISOString() }]);
+
+      if (insertErr) {
+        errorEl.textContent = insertErr.message;
+        return;
+      }
+
+      // 3) Insert into role-specific table
+      if (role === "student") {
+        await supabase.from("students").insert([{ user_id: userId, full_name: name, email, created_at: new Date().toISOString() }]);
+        window.location.href = "student-dashboard.html";
+      } else if (role === "faculty") {
+        await supabase.from("faculty").insert([{ user_id: userId, full_name: name, email, created_at: new Date().toISOString() }]);
+        window.location.href = "faculty-dashboard.html";
+      }
+    });
+  </script>
+</body>
+</html>

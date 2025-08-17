@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faculty Login</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #9c27b0, #673ab7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 40px 30px;
+      width: 90%;
+      max-width: 380px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.4);
+      text-align: center;
+      animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 15px;
+      color: #ffca28;
+      text-shadow: 0 0 8px #ffca28, 0 0 15px #ffca28;
+    }
+    .tab-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .tab-buttons button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      margin: 0 5px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .tab-buttons .active {
+      background: #ffca28;
+      color: #673ab7;
+      box-shadow: 0 0 12px #ffca28;
+    }
+    .form { display: none; }
+    .form.active { display: block; animation: fadeIn 0.6s ease; }
+    .input-group { margin-bottom: 18px; }
+    input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      transition: 0.3s;
+    }
+    input::placeholder { color: #e0e0e0; }
+    input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 0 12px #ffca28, 0 0 25px #ffca28;
+    }
+    button.submit-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #ffca28;
+      color: #673ab7;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+    button.submit-btn:hover {
+      box-shadow: 0 0 12px #ffca28, 0 0 25px #ffca28;
+      transform: scale(1.02);
+    }
+    .error { color: #ffcccb; font-size: 14px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Faculty Portal</h1>
+
+    <div class="tab-buttons">
+      <button id="loginTab" class="active">Login</button>
+      <button id="signupTab">Sign Up</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm" class="form active" onsubmit="return handleLogin()">
+      <div class="input-group">
+        <input type="email" id="loginEmail" placeholder="Email" required />
+      </div>
+      <div class="input-group">
+        <input type="password" id="loginPassword" placeholder="Password" required />
+      </div>
+      <button type="submit" class="submit-btn">Sign In</button>
+      <div class="error" id="loginError"></div>
+    </form>
+
+    <!-- Signup Form -->
+    <form id="signupForm" class="form" onsubmit="return handleSignup()">
+      <div class="input-group">
+        <input type="text" id="signupName" placeholder="Full Name" required />
+      </div>
+      <div class="input-group">
+        <input type="email" id="signupEmail" placeholder="Email" required />
+      </div>
+      <div class="input-group">
+        <input type="password" id="signupPassword" placeholder="Password" required />
+      </div>
+      <button type="submit" class="submit-btn">Register</button>
+      <div class="error" id="signupError"></div>
+    </form>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+    const supabase = createClient(
+      "https://uhvujsvfbqbydbonbzcm.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVodnVqc3ZmYnFieWRib25iemNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ5ODU5NzUsImV4cCI6MjA3MDU2MTk3NX0.7otsnc7YpuDZSfnPSnwNCmVFDbzdYgotHdkvNBAj5fw"
+    );
+
+    const loginTab = document.getElementById("loginTab");
+    const signupTab = document.getElementById("signupTab");
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+
+    // Tab switch
+    loginTab.addEventListener("click", () => {
+      loginTab.classList.add("active");
+      signupTab.classList.remove("active");
+      loginForm.classList.add("active");
+      signupForm.classList.remove("active");
+    });
+
+    signupTab.addEventListener("click", () => {
+      signupTab.classList.add("active");
+      loginTab.classList.remove("active");
+      signupForm.classList.add("active");
+      loginForm.classList.remove("active");
+    });
+
+    // Login
+    async function handleLogin() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const errorMsg = document.getElementById("loginError");
+      errorMsg.textContent = "";
+
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        window.location.href = "faculty-dashboard.html";
+      } catch (err) {
+        errorMsg.textContent = "Invalid credentials or user does not exist.";
+      }
+      return false;
+    }
+
+    // Signup + Auto-login + Insert into faculty table
+    async function handleSignup() {
+      const name = document.getElementById("signupName").value.trim();
+      const email = document.getElementById("signupEmail").value.trim();
+      const password = document.getElementById("signupPassword").value.trim();
+      const errorMsg = document.getElementById("signupError");
+      errorMsg.textContent = "";
+
+      try {
+        // 1️⃣ Create auth user
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+          email,
+          password
+        });
+        if (signUpError) throw signUpError;
+
+        // 2️⃣ Insert into your faculty table
+        const { error: insertError } = await supabase.from('faculty').insert([
+          { email, full_name: name }
+        ]);
+        if (insertError) throw insertError;
+
+        // 3️⃣ Auto-login
+        const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+        if (loginError) throw loginError;
+
+        // Redirect
+        window.location.href = "faculty-dashboard.html";
+      } catch (err) {
+        errorMsg.textContent = err.message;
+      }
+      return false;
+    }
+
+    window.handleLogin = handleLogin;
+    window.handleSignup = handleSignup;
+  </script>
+
+</body>
+</html>

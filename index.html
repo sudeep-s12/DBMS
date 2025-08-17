@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classroom</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom right, #9c27b0, #673ab7);
+      color: white;
+      text-align: center;
+      transition: background 0.5s ease;
+    }
+
+    h1 {
+      font-size: 50px;
+      margin-top: 40px;
+      color: #ffca28;
+    }
+
+    p {
+      font-size: 18px;
+      margin: 10px 20px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 15px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255, 202, 40, 0.6);
+      border-color: #ffca28;
+    }
+
+    .card.clicked {
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.8);
+    }
+
+    .card h3 {
+      color: #ffca28;
+      margin-bottom: 10px;
+    }
+
+    .buttons {
+      margin-top: 40px;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-size: 16px;
+      border-radius: 30px;
+      border: 2px solid white;
+      background: transparent;
+      color: white;
+      cursor: pointer;
+      margin: 10px;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    button:hover {
+      background: white;
+      color: #673ab7;
+    }
+
+    .clicked {
+      background: white !important;
+      color: #673ab7 !important;
+      border: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>CLASSROOM</h1>
+  <p>Track what you have learned in each class, across subjects and modules, while aligning with syllabus deadlines and protocols.</p>
+
+  <div class="cards">
+    <div class="card" onclick="highlightCard(this)">
+      <h3>👤 Students</h3>
+      <p>Revise based on actual class flow.</p>
+    </div>
+    <div class="card" onclick="highlightCard(this)">
+      <h3>💬 Feedback</h3>
+      <p>Request revision or flag unclear topics.</p>
+    </div>
+    <div class="card" onclick="highlightCard(this)">
+      <h3>📅 Syllabus/Protocols, Module/Deadlines</h3>
+      <p>Stay aligned with curriculum timelines and academic protocols.</p>
+    </div>
+    <div class="card" onclick="highlightCard(this)">
+      <h3>📖 Structure</h3>
+      <p>Who teaches what, and how it's structured.</p>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button onclick="highlightButton(this, 'student-login.html')">Student Login</button>
+    <button onclick="highlightButton(this, 'faculty-login.html')">Faculty Login</button>
+  </div>
+
+  <script>
+    function highlightCard(card) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('clicked'));
+      card.classList.add('clicked');
+    }
+
+    function highlightButton(button, url) {
+      document.querySelectorAll('.buttons button').forEach(btn => btn.classList.remove('clicked'));
+      button.classList.add('clicked');
+      setTimeout(() => {
+        window.location.href = url;
+      }, 200);
+    }
+  </script>
+
+</body>
+</html>

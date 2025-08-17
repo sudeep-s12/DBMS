@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); /* 🔹 Same as before */
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid #00c6ff;
+      box-shadow: 0 0 15px rgba(0, 198, 255, 0.3);
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #00c6ff;
+    }
+
+    .user-info {
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffd60a;
+    }
+
+    .dashboard {
+      flex: 1;
+      padding: 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 25px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 0 15px rgba(0, 198, 255, 0.2);
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 0 25px rgba(0, 198, 255, 0.6);
+    }
+
+    .card h2 {
+      margin-bottom: 15px;
+      color: #00c6ff;
+    }
+
+    .progress {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      height: 12px;
+      margin: 10px 0;
+    }
+
+    .progress-bar {
+      height: 12px;
+      width: 0%;
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      transition: width 1s ease;
+    }
+
+    button {
+      margin: 20px auto;
+      padding: 12px 30px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: #16213e;
+      cursor: pointer;
+      display: block;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #00c6ff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">🎓 Student Dashboard</div>
+    <div class="user-info" id="userName">Welcome...</div>
+  </header>
+
+  <div class="dashboard">
+    <!-- 1st Card -->
+    <div class="card">
+      <h2>📖 Syllabus Progress</h2>
+      <p>Track your completion</p>
+      <div class="progress"><div class="progress-bar" id="syllabusBar"></div></div>
+    </div>
+
+    <!-- 2nd Card -->
+    <div class="card">
+      <h2>📅 Upcoming Classes</h2>
+      <p>Stay on schedule</p>
+      <ul>
+        <li>Mon - Data Structures</li>
+        <li>Wed - DBMS Lab</li>
+        <li>Fri - Computer Networks</li>
+      </ul>
+    </div>
+
+    <!-- 3rd Card -->
+    <div class="card">
+      <h2>👥 Faculty</h2>
+      <p>Know your mentors</p>
+      <ul>
+        <li>Prof. Sharma - DS</li>
+        <li>Dr. Rao - CN</li>
+        <li>Ms. Priya - DBMS</li>
+      </ul>
+    </div>
+
+    <!-- 4th Card -->
+    <div class="card">
+      <h2>💬 Feedback</h2>
+      <p>Latest feedback from faculty</p>
+      <ul id="feedbackList">
+        <li>No feedback yet.</li>
+      </ul>
+    </div>
+  </div>
+
+  <button onclick="logout()">🚪 Logout</button>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+    const supabase = createClient(
+      "https://uhvujsvfbqbydbonbzcm.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVodnVqc3ZmYnFieWRib25iemNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ5ODU5NzUsImV4cCI6MjA3MDU2MTk3NX0.7otsnc7YpuDZSfnPSnwNCmVFDbzdYgotHdkvNBAj5fw"
+    );
+
+    async function loadUserName() {
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error || !user) {
+        document.getElementById("userName").textContent = "Not logged in";
+        return;
+      }
+      document.getElementById("userName").textContent = "Welcome, " + (user.user_metadata?.full_name || "Student");
+    }
+
+    async function loadSyllabusProgress() {
+      // Example: Hardcoded 65% progress
+      document.getElementById("syllabusBar").style.width = "65%";
+    }
+
+    function logout() {
+      supabase.auth.signOut();
+      window.location.href = "student-login.html";
+    }
+
+    loadUserName();
+    loadSyllabusProgress();
+  </script>
+</body>
+</html>

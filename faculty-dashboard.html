@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #673ab7, #9c27b0);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+    }
+    h1 { font-size: 32px; margin-bottom: 20px; }
+    button {
+      padding: 12px 25px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #ffca28;
+      color: #673ab7;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ffca28;
+    }
+  </style>
+</head>
+<body>
+  <h1>Welcome to Faculty Dashboard</h1>
+  <button onclick="logout()">Logout</button>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+    const supabase = createClient(
+      "https://uhvujsvfbqbydbonbzcm.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVodnVqc3ZmYnFieWRib25iemNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ5ODU5NzUsImV4cCI6MjA3MDU2MTk3NX0.7otsnc7YpuDZSfnPSnwNCmVFDbzdYgotHdkvNBAj5fw"
+    );
+
+    // Check session
+    async function checkSession() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        window.location.href = "faculty-login.html";
+      }
+    }
+
+    async function logout() {
+      await supabase.auth.signOut();
+      window.location.href = "faculty-login.html";
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
